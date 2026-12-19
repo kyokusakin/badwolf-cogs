@@ -1,6 +1,10 @@
 """The autoroom command."""
 
+<<<<<<< HEAD
 import datetime
+=======
+import datetime as dt
+>>>>>>> upstream-autoroom/master
 from abc import ABC
 from typing import Any
 
@@ -81,8 +85,12 @@ class AutoRoomCommands(MixinMeta, ABC):
         room_settings.add(
             "Channel Age",
             humanize_timedelta(
+<<<<<<< HEAD
                 timedelta=datetime.datetime.now(datetime.UTC)
                 - autoroom_channel.created_at
+=======
+                timedelta=dt.datetime.now(dt.UTC) - autoroom_channel.created_at
+>>>>>>> upstream-autoroom/master
             ),
         )
 
@@ -128,6 +136,7 @@ class AutoRoomCommands(MixinMeta, ABC):
 
         await ctx.send(str(room_settings.display(access_settings)))
 
+<<<<<<< HEAD
     @autoroom.command(name="timeout")
     @commands.mod_or_can_manage_channel()
     async def autoroom_timeout(self, ctx: commands.Context, seconds: int) -> None:
@@ -142,6 +151,8 @@ class AutoRoomCommands(MixinMeta, ABC):
         else:
             await self.config.guild(ctx.guild).timeout_seconds.set(seconds)
             await ctx.send(f"Auto-room timeout has been set to {seconds} seconds.")
+=======
+>>>>>>> upstream-autoroom/master
     @autoroom.command(name="name")
     async def autoroom_name(self, ctx: commands.Context, *, name: str) -> None:
         """Change the name of your AutoRoom."""
