@@ -3,7 +3,11 @@
 import random
 from abc import ABC
 from contextlib import suppress
+<<<<<<< HEAD
 from datetime import UTC, datetime, timedelta
+=======
+from datetime import UTC, datetime
+>>>>>>> upstream-autoroom/master
 from typing import Any, ClassVar
 
 import discord
@@ -39,14 +43,21 @@ class AutoRoom(
     """
 
     __author__ = "PhasecoreX"
+<<<<<<< HEAD
     __version__ = "4.0.7"
+=======
+    __version__ = "4.0.8"
+>>>>>>> upstream-autoroom/master
 
     default_global_settings: ClassVar[dict[str, int]] = {"schema_version": 0}
     default_guild_settings: ClassVar[dict[str, bool | list[int]]] = {
         "admin_access": True,
         "mod_access": False,
         "bot_access": [],
+<<<<<<< HEAD
         "timeout_seconds": -1,
+=======
+>>>>>>> upstream-autoroom/master
     }
     default_autoroom_source_settings: ClassVar[dict[str, int | str | None]] = {
         "dest_category_id": None,
@@ -408,6 +419,7 @@ class AutoRoom(
         if not required_check or not optional_check:
             return
 
+<<<<<<< HEAD
         # Ignore self (the bot)
         if member.id == self.bot.user.id:
             # If the bot joins a voice channel, it should immediately leave
@@ -425,6 +437,10 @@ class AutoRoom(
         # Check that user isn't spamming
         bucket = self.bucket_autoroom_create.get_bucket(member)
         timeout_seconds = await self.config.guild(member.guild).timeout_seconds()
+=======
+        # Check that user isn't spamming
+        bucket = self.bucket_autoroom_create.get_bucket(member)
+>>>>>>> upstream-autoroom/master
         if bucket:
             retry_after = bucket.update_rate_limit()
             if retry_after:
@@ -444,11 +460,14 @@ class AutoRoom(
                                 "\n"
                                 f"You can try again in **{humanize_timedelta(seconds=max(retry_after, 1))}**."
                             )
+<<<<<<< HEAD
                             if timeout_seconds > 0:
                                 await member.timeout(
                                     timedelta(seconds=timeout_seconds),
                                     reason="Spam voice channel",
                                 )
+=======
+>>>>>>> upstream-autoroom/master
                     return
 
         # Generate channel name
@@ -655,9 +674,13 @@ class AutoRoom(
         template = template or channel_name_template["username"]
 
         data = self.get_template_data(member)
+<<<<<<< HEAD
         data["random_seed"] = (
             f"{member.id}{random.random()}"  # noqa: S311 # Doesn't need to be secure
         )
+=======
+        data["random_seed"] = f"{member.id}{random.random()}"  # noqa: S311 # Doesn't need to be secure
+>>>>>>> upstream-autoroom/master
         new_channel_name = None
         attempt = 1
         with suppress(Exception):
