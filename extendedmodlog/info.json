@@ -1,8 +1,12 @@
 {
     "author": [
         "RePulsR",
+<<<<<<< HEAD
         "TrustyJAID",
         "Badwolf_TW"
+=======
+        "TrustyJAID"
+>>>>>>> upstream-extendedmodlog/master
     ],
     "description": "Log changes within the server using extended modlogs, an extension of RedBot cores modlog.",
     "disabled": false,
@@ -17,10 +21,21 @@
         2
     ],
     "name": "ExtendedModLog",
+<<<<<<< HEAD
+=======
+    "optional_privileged_intents": {
+        "members": "Members intent is recommended to get events related to members joining/leaving the server or receiving and removing roles and other various parameters.",
+        "message_content": "Message content intent is recommended to receive message edit events."
+    },
+>>>>>>> upstream-extendedmodlog/master
     "permissions": [
         "embed_links"
     ],
     "required_cogs": {},
+<<<<<<< HEAD
+=======
+    "required_privileged_intents": {},
+>>>>>>> upstream-extendedmodlog/master
     "requirements": [],
     "short": "ExtendedModLog, track changes made in the server.",
     "tags": [
