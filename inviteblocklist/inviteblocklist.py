@@ -1,4 +1,7 @@
+<<<<<<< HEAD
 import asyncio
+=======
+>>>>>>> upstream-inviteblocklist/master
 import re
 from typing import Pattern, Union
 
@@ -11,8 +14,11 @@ from redbot.core import Config, VersionInfo, commands, version_info
 from redbot.core.i18n import Translator
 from redbot.core.utils.chat_formatting import humanize_list, pagify
 
+<<<<<<< HEAD
 from .domain import is_invite_blocked
 
+=======
+>>>>>>> upstream-inviteblocklist/master
 log = getLogger("red.trusty-cogs.inviteblocklist")
 
 _ = Translator("ExtendedModLog", __file__)
@@ -75,11 +81,15 @@ class ChannelUserRole(IDConverter):
 
 class InviteBlocklist(commands.Cog):
     __author__ = ["TrustyJAID"]
+<<<<<<< HEAD
     __version__ = "1.1.7"
     DEFAULT_UNAUTHORIZED_INVITE_TITLE = "邀請鏈接已被刪除"
     DEFAULT_UNAUTHORIZED_INVITE_MESSAGE = (
         "{user}，您發送的邀請鏈接已被刪除\n如果你已被允許請聯繫管理員\n"
     )
+=======
+    __version__ = "1.1.6"
+>>>>>>> upstream-inviteblocklist/master
 
     def __init__(self, bot):
         self.bot = bot
@@ -88,6 +98,7 @@ class InviteBlocklist(commands.Cog):
             blacklist=[],
             whitelist=[],
             all_invites=False,
+<<<<<<< HEAD
             staff_role=None,
             immunity_list=[],
             unauthorized_invite_message=None,
@@ -105,6 +116,10 @@ class InviteBlocklist(commands.Cog):
             await asyncio.sleep(1)
         log.warning("WarnSystem cog is not available. Some functionalities will be disabled.")
         return False
+=======
+            immunity_list=[],
+        )
+>>>>>>> upstream-inviteblocklist/master
 
     async def red_delete_data_for_user(self, **kwargs):
         """
@@ -112,6 +127,7 @@ class InviteBlocklist(commands.Cog):
         """
         return
 
+<<<<<<< HEAD
     async def check_immunity_list(self, message: discord.Message) -> bool:
         is_immune = False
         if not message.guild:
@@ -140,6 +156,13 @@ class InviteBlocklist(commands.Cog):
     @commands.Cog.listener()
     async def on_message(self, message: discord.Message):
         if message.author.bot or not message.guild:
+=======
+    @commands.Cog.listener()
+    async def on_message(self, message: discord.Message):
+        if message.author.bot:
+            return
+        if not message.guild:
+>>>>>>> upstream-inviteblocklist/master
             return
         await self._handle_message_search(message)
 
@@ -175,9 +198,42 @@ class InviteBlocklist(commands.Cog):
                     # This should only be happening on links posted by users
                     return
                 msg = discord.Message(state=chan._state, channel=chan, data=payload.data)
+<<<<<<< HEAD
                 # Construct a message object when discord.py does not.
                 await self._handle_message_search(msg)
 
+=======
+                # construct the message object regardless of cache state
+                # d.py will normally ignore these edits and not build the full object
+                # so we manually construct it here for simplicity
+                await self._handle_message_search(msg)
+
+    async def check_immunity_list(self, message: discord.Message) -> bool:
+        is_immune = False
+        if not message.guild:
+            return True
+        if await self.bot.is_owner(message.author):
+            return True
+        global_perms = await self.bot.allowed_by_whitelist_blacklist(message.author)
+        if not global_perms:
+            return global_perms
+        immunity_list = await self.config.guild(message.guild).immunity_list()
+        channel = message.channel
+        if immunity_list:
+            if channel.id in immunity_list:
+                is_immune = True
+            if getattr(channel, "category_id", None) in immunity_list:
+                is_immune = True
+            if message.author.id in immunity_list:
+                is_immune = True
+            for role in getattr(message.author, "roles", []):
+                if role.is_default():
+                    continue
+                if role.id in immunity_list:
+                    is_immune = True
+        return is_immune
+
+>>>>>>> upstream-inviteblocklist/master
     async def _handle_message_search(self, message: discord.Message):
         if await self.bot.is_automod_immune(message.author):
             return
@@ -189,6 +245,7 @@ class InviteBlocklist(commands.Cog):
             return
         find = INVITE_RE.findall(message.clean_content)
         guild = message.guild
+<<<<<<< HEAD
         if guild is None or not find:
             return
         staff_role_id = await self.config.guild(guild).staff_role()
@@ -200,11 +257,14 @@ class InviteBlocklist(commands.Cog):
         await self._process_invites(guild, message, find, staff_role_mention)
 
     async def _process_invites(self, guild, message, invites, staff_role_mention):
+=======
+>>>>>>> upstream-inviteblocklist/master
         error_message = (
             "There was an error fetching a potential invite link. "
             f"The server ID could not be obtained so message ID {repr(message)} "
             "may not have been properly deleted."
         )
+<<<<<<< HEAD
         block_all = await self.config.guild(guild).all_invites()
         allowlist = await self.config.guild(guild).whitelist()
         blocklist = await self.config.guild(guild).blacklist()
@@ -256,6 +316,68 @@ class InviteBlocklist(commands.Cog):
                 await self.warnsystem.warn(guild, [message.author], guild.me, 1, reason="未授權的Discord邀請連結")
         except discord.errors.Forbidden:
             log.error("I tried to delete an invite link posted in %s but lacked the permission to do so", guild.name)
+=======
+        if guild is None:
+            return
+        if find and await self.config.guild(guild).all_invites():
+            try:
+                await message.delete()
+            except discord.errors.Forbidden:
+                log.error(
+                    "I tried to delete an invite link posted in %r "
+                    "but lack the manage messages permission.",
+                    message.channel,
+                )
+            return
+        if whitelist := await self.config.guild(guild).whitelist():
+            for i in find:
+                inv = resolve_invite(i)
+                try:
+                    invite = await self.bot.fetch_invite(inv.code)
+                except discord.errors.NotFound:
+                    log.error(error_message)
+                    continue
+                except Exception:
+                    log.exception(error_message)
+                    continue
+                if invite.guild.id == guild.id:
+                    continue
+                if invite.guild.id not in whitelist:
+                    try:
+                        await message.delete()
+                    except discord.errors.Forbidden:
+                        log.error(
+                            "I tried to delete an invite link posted in %r "
+                            "but lack the manage messages permission.",
+                            message.channel,
+                        )
+                    return
+            return
+        if blacklist := await self.config.guild(guild).blacklist():
+            for i in find:
+                inv = resolve_invite(i)
+                try:
+                    invite = await self.bot.fetch_invite(inv.code)
+                except discord.errors.NotFound:
+                    log.error(error_message)
+                    continue
+                except Exception:
+                    log.exception(error_message)
+                    continue
+                if invite.guild.id == guild.id:
+                    continue
+                if invite.guild.id in blacklist:
+                    try:
+                        await message.delete()
+                    except discord.errors.Forbidden:
+                        log.error(
+                            "I tried to delete an invite link posted in %r "
+                            "but lack the manage messages permission.",
+                            message.channel,
+                        )
+                    return
+            return
+>>>>>>> upstream-inviteblocklist/master
 
     @commands.group(name="inviteblock", aliases=["ibl", "inviteblocklist"])
     @commands.mod_or_permissions(manage_messages=True)
@@ -289,6 +411,7 @@ class InviteBlocklist(commands.Cog):
         Commands for fine tuning allowed channels, users, or roles
         """
         pass
+<<<<<<< HEAD
     
     @invite_block.group(name="staffrole")
     async def staffrole(self, ctx: commands.Context):
@@ -304,6 +427,9 @@ class InviteBlocklist(commands.Cog):
         Commands for setting unauthorized invite notice message
         """
         pass
+=======
+
+>>>>>>> upstream-inviteblocklist/master
     ##########################################################################################
     #                                    Blocklist Settings                                  #
     ##########################################################################################
@@ -312,6 +438,7 @@ class InviteBlocklist(commands.Cog):
     @commands.mod_or_permissions(manage_messages=True)
     async def blockall(self, ctx: commands.Context, set_to: bool):
         """
+<<<<<<< HEAD
         Automatically remove all invites except destinations in the allowlist
         """
         await self.config.guild(ctx.guild).all_invites.set(set_to)
@@ -319,6 +446,13 @@ class InviteBlocklist(commands.Cog):
             await ctx.send(
                 _("Okay, I will delete all invite links except allowlisted destinations.")
             )
+=======
+        Automatically remove all invites regardless of their destination
+        """
+        await self.config.guild(ctx.guild).all_invites.set(set_to)
+        if set_to:
+            await ctx.send(_("Okay, I will delete all invite links posted."))
+>>>>>>> upstream-inviteblocklist/master
         else:
             await ctx.send(
                 _(
@@ -579,6 +713,7 @@ class InviteBlocklist(commands.Cog):
                 msg += f"{obj.name}\n"
         for page in pagify(msg):
             await ctx.maybe_send_embed(page)
+<<<<<<< HEAD
 
     ##########################################################################################
     #                                  Message Settings                                      #
@@ -629,3 +764,5 @@ class InviteBlocklist(commands.Cog):
         """Remove the staff role to mention when an invite link is deleted"""
         await self.config.guild(ctx.guild).staff_role.set(None)
         await ctx.send("Staff role for invite links has been removed.")
+=======
+>>>>>>> upstream-inviteblocklist/master

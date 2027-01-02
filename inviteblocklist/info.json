@@ -1,7 +1,11 @@
 {
     "author": [
+<<<<<<< HEAD
         "TrustyJAID",
         "Badwolf_TW"
+=======
+        "TrustyJAID"
+>>>>>>> upstream-inviteblocklist/master
     ],
     "description": "Automatically delete discord invite links from specific guilds or allow only specified guild invites to be posted.",
     "disabled": false,
@@ -16,10 +20,21 @@
         0
     ],
     "name": "InviteBlocklist",
+<<<<<<< HEAD
+=======
+    "optional_privileged_intents": {},
+>>>>>>> upstream-inviteblocklist/master
     "permissions": [
         "embed_links"
     ],
     "required_cogs": {},
+<<<<<<< HEAD
+=======
+    "required_privileged_intents": {
+        "members": "Members intent is required for this cog to recognize users and roles allowed to post certain invite links.",
+        "message_content": "Message content intent is required for this cog to scan messages for invites and determine their location and whether to delete them."
+    },
+>>>>>>> upstream-inviteblocklist/master
     "requirements": [],
     "short": "Block or Allow invite links based on guild ID. Accepts invite links to extract guild ID's.",
     "tags": [],
